@@ -7,7 +7,8 @@
 
 Load more content as the user scrolls. LodScrolJS is a small TypeScript library with no dependencies: you give it a function that loads the next page, and it calls it at the right moment, once at a time. It works with plain JavaScript, React, Vue and Angular.
 
-**[Live demo](https://ghostland-dev.github.io/lodscroljs-lib/demo/)** · **[Documentation](https://ghostland-dev.github.io/lodscroljs-lib/)**
+- [Live demo](https://ghostland-dev.github.io/lodscroljs-lib/demo/)
+- [Documentation](https://ghostland-dev.github.io/lodscroljs-lib/)
 
 ## Install
 
@@ -57,4 +58,6 @@ Released under the [MIT License](LICENSE).
 ## Author
 
 **Ismail Mouyahada**, Software Engineer and DevSecOps
-[GitHub](https://github.com/ghostland-dev) · [LinkedIn](https://www.linkedin.com/in/ismail-mouyahada/) · [Website](https://www.ismail-mouyahada.com)
+- [GitHub](https://github.com/ghostland-dev)
+- [LinkedIn](https://www.linkedin.com/in/ismail-mouyahada/)
+- [Website](https://www.ismail-mouyahada.com)
