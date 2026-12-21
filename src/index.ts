@@ -1,4 +1,4 @@
-interface LodScrolJSOptions {
+export interface LodScrolJSOptions {
   container?: HTMLElement | Window;
   loadMore: (done: () => void) => Promise<void>;
   threshold?: number;
@@ -15,7 +15,7 @@ class LodScrolJS {
     this.validateOptions(options);
     this.container = options.container || window;
     this.loadMore = options.loadMore;
-    this.threshold = options.threshold || 100;
+    this.threshold = options.threshold ?? 100;
     this.isLoading = false;
     this.onScroll = this.handleScroll.bind(this);
     this.init();
@@ -28,7 +28,7 @@ class LodScrolJS {
     if (options.container && !(options.container instanceof HTMLElement) && options.container !== window) {
       throw new Error('container must be an instance of HTMLElement or window');
     }
-    if (options.threshold && typeof options.threshold !== 'number') {
+    if (options.threshold !== undefined && typeof options.threshold !== 'number') {
       throw new Error('threshold must be a number');
     }
   }
@@ -45,7 +45,13 @@ class LodScrolJS {
 
     if (scrollHeight - scrollTop <= clientHeight + this.threshold) {
       this.isLoading = true;
-      await this.loadMore(this.finishLoading.bind(this));
+      try {
+        await this.loadMore(this.finishLoading.bind(this));
+      } catch (error) {
+        // Release the lock so that the next scroll can retry.
+        this.finishLoading();
+        console.error('LodScrolJS: loadMore failed', error);
+      }
     }
   }
 

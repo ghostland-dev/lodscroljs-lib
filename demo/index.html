@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LodScrolJS live demo</title>
+<meta name="description" content="Try LodScrolJS: a tiny library that loads more content as you scroll.">
+<style>
+  :root { color-scheme: light dark; --bg:#faf8f5; --card:#fff; --text:#1f1a14; --muted:#6b6257; --line:#e6dfd5; --accent:#b45309; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17130f; --card:#211c16; --text:#f3ede5; --muted:#b0a596; --line:#3a3228; --accent:#fbbf24; } }
+  * { box-sizing:border-box } body { margin:0; font:16px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--text) }
+  main { max-width:960px; margin:auto; padding:32px 16px; display:grid; gap:24px; grid-template-columns:1fr 1.4fr }
+  header { grid-column:1/-1 } h1 { margin:0 0 4px; font-size:1.8rem } p { margin:0; color:var(--muted) } a { color:var(--accent) }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px }
+  label { display:block; font-weight:600; margin:0 0 4px } label + input { width:100%; accent-color:var(--accent) } .field { margin-bottom:18px }
+  dl { display:grid; grid-template-columns:1fr auto; gap:6px; margin:0; border-top:1px solid var(--line); padding-top:14px } dd { margin:0; font-variant-numeric:tabular-nums; font-weight:600 }
+  #list { height:460px; overflow:auto; padding:0; margin:0; list-style:none } #list li { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between } #list span { color:var(--muted) }
+  #status { padding:12px 20px; border-top:1px solid var(--line); color:var(--muted); min-height:49px }
+  .list { padding:0; overflow:hidden } .check { display:flex; gap:8px; align-items:center; font-weight:400 }
+  @media (max-width:720px) { main { grid-template-columns:1fr } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>LodScrolJS</h1><p>Scroll the list: the next items load before you reach the end. <a href="../">Documentation</a> · <a href="https://github.com/ghostland-dev/lodscroljs-lib">Source</a></p></header>
+  <section class="panel" aria-label="Settings">
+    <div class="field"><label for="threshold">Threshold: <output id="tv">150</output> px</label><input id="threshold" type="range" min="0" max="600" step="50" value="150"></div>
+    <div class="field"><label for="delay">Simulated network delay: <output id="dv">600</output> ms</label><input id="delay" type="range" min="0" max="2000" step="100" value="600"></div>
+    <div class="field"><label class="check"><input id="fail" type="checkbox"> Make requests fail</label></div>
+    <dl><dt>Items</dt><dd id="items">0</dd><dt>Calls to loadMore</dt><dd id="calls">0</dd><dt>Distance to the end</dt><dd id="distance">0 px</dd></dl>
+  </section>
+  <section class="panel list"><ul id="list" tabindex="0" aria-label="Items"></ul><div id="status" role="status">Scroll down to load more</div></section>
+</main>
+<script type="module">
+import LodScrolJS from './lodscroljs.js';
+const $ = (id) => document.getElementById(id);
+const list = $('list'); let count = 0, calls = 0, scroller;
+const add = (n) => { for (let i = 0; i < n; i++) { const li = document.createElement('li'); li.textContent = `Item ${++count}`; const s = document.createElement('span'); s.textContent = `batch ${calls}`; li.append(s); list.append(li); } $('items').textContent = count; };
+const distance = () => { $('distance').textContent = `${Math.max(0, Math.round(list.scrollHeight - list.scrollTop - list.clientHeight))} px`; };
+const start = () => {
+  scroller?.destroy();
+  scroller = new LodScrolJS({ container: list, threshold: Number($('threshold').value), loadMore: async (done) => {
+    $('calls').textContent = ++calls; $('status').textContent = 'Loading…';
+    await new Promise((r) => setTimeout(r, Number($('delay').value)));
+    if ($('fail').checked) { $('status').textContent = 'Request failed. Scroll again to retry.'; throw new Error('Simulated failure'); }
+    add(15); distance(); $('status').textContent = 'Scroll down to load more'; done();
+  } });
+};
+$('threshold').oninput = (e) => { $('tv').textContent = e.target.value; start(); };
+$('delay').oninput = (e) => { $('dv').textContent = e.target.value; };
+list.addEventListener('scroll', distance); add(15); distance(); start();
+</script>
+</body>
+</html>

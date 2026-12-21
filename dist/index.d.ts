@@ -1,4 +1,4 @@
-interface LodScrolJSOptions {
+export interface LodScrolJSOptions {
     container?: HTMLElement | Window;
     loadMore: (done: () => void) => Promise<void>;
     threshold?: number;

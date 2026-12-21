@@ -38,10 +38,11 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 Object.defineProperty(exports, "__esModule", { value: true });
 var LodScrolJS = /** @class */ (function () {
     function LodScrolJS(options) {
+        var _a;
         this.validateOptions(options);
         this.container = options.container || window;
         this.loadMore = options.loadMore;
-        this.threshold = options.threshold || 100;
+        this.threshold = (_a = options.threshold) !== null && _a !== void 0 ? _a : 100;
         this.isLoading = false;
         this.onScroll = this.handleScroll.bind(this);
         this.init();
@@ -53,7 +54,7 @@ var LodScrolJS = /** @class */ (function () {
         if (options.container && !(options.container instanceof HTMLElement) && options.container !== window) {
             throw new Error('container must be an instance of HTMLElement or window');
         }
-        if (options.threshold && typeof options.threshold !== 'number') {
+        if (options.threshold !== undefined && typeof options.threshold !== 'number') {
             throw new Error('threshold must be a number');
         }
     };
@@ -62,7 +63,7 @@ var LodScrolJS = /** @class */ (function () {
     };
     LodScrolJS.prototype.handleScroll = function () {
         return __awaiter(this, void 0, void 0, function () {
-            var _a, scrollTop, scrollHeight, clientHeight;
+            var _a, scrollTop, scrollHeight, clientHeight, error_1;
             return __generator(this, function (_b) {
                 switch (_b.label) {
                     case 0:
@@ -71,13 +72,22 @@ var LodScrolJS = /** @class */ (function () {
                         _a = this.container === window
                             ? document.documentElement
                             : this.container, scrollTop = _a.scrollTop, scrollHeight = _a.scrollHeight, clientHeight = _a.clientHeight;
-                        if (!(scrollHeight - scrollTop <= clientHeight + this.threshold)) return [3 /*break*/, 2];
+                        if (!(scrollHeight - scrollTop <= clientHeight + this.threshold)) return [3 /*break*/, 4];
                         this.isLoading = true;
-                        return [4 /*yield*/, this.loadMore(this.finishLoading.bind(this))];
+                        _b.label = 1;
                     case 1:
+                        _b.trys.push([1, 3, , 4]);
+                        return [4 /*yield*/, this.loadMore(this.finishLoading.bind(this))];
+                    case 2:
                         _b.sent();
-                        _b.label = 2;
-                    case 2: return [2 /*return*/];
+                        return [3 /*break*/, 4];
+                    case 3:
+                        error_1 = _b.sent();
+                        // Release the lock so that the next scroll can retry.
+                        this.finishLoading();
+                        console.error('LodScrolJS: loadMore failed', error_1);
+                        return [3 /*break*/, 4];
+                    case 4: return [2 /*return*/];
                 }
             });
         });

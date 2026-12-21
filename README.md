@@ -1,247 +1,60 @@
-![image](https://github.com/user-attachments/assets/02e71094-9a5d-4863-bff1-54b26b9b9022)
+# LodScrolJS
 
-LodScrolJS Documentation
-LodScrolJS is a lightweight, fast, and secure JavaScript library designed to load any type of content from APIs on scroll, helping to avoid loading too much data at once. It works seamlessly with various JavaScript frameworks, including React, Angular, Vue.js, and plain JavaScript.
+[![CI](https://github.com/ghostland-dev/lodscroljs-lib/actions/workflows/ci.yml/badge.svg)](https://github.com/ghostland-dev/lodscroljs-lib/actions/workflows/ci.yml)
+[![Docs](https://github.com/ghostland-dev/lodscroljs-lib/actions/workflows/pages.yml/badge.svg)](https://ghostland-dev.github.io/lodscroljs-lib/)
+[![npm](https://img.shields.io/npm/v/lodscroljs?logo=npm)](https://www.npmjs.com/package/lodscroljs)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[![Buy me a coffee](https://img.buymeacoffee.com/button-api/?text=Buy+me+a+coffee&emoji=☕&slug=ismailmouyahada&button_colour=FFDD00&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=ffffff)](https://www.buymeacoffee.com/ismailmouyahada)
- 
+Load more content as the user scrolls. LodScrolJS is a small TypeScript library with no dependencies: you give it a function that loads the next page, and it calls it at the right moment, once at a time. It works with plain JavaScript, React, Vue and Angular.
 
-## Installation
+**[Live demo](https://ghostland-dev.github.io/lodscroljs-lib/demo/)** · **[Documentation](https://ghostland-dev.github.io/lodscroljs-lib/)**
 
-```sh
+## Install
+
+```bash
 npm install lodscroljs
 ```
- 
-- CDN lodscroljs `https://cdn.jsdelivr.net/gh/Ismail-Mouyahada/lodscroljs-library@main/dist/index.js`
- 
-### Options
-- `container`: The scroll container (default: `window`)
-- `loadMore`: An async function to load more content from APIs. It receives a `done` callback to call when loading is complete.
-- `threshold`: The distance from the bottom of the container to trigger loading more content (default: `100`)
 
+## Usage
 
-## React (TypeScript)
- 
-```ts
-import React, { useEffect, useState } from 'react';
+```js
 import LodScrolJS from 'lodscroljs';
 
-const MyComponent: React.FC = () => {
-  const [data, setData] = useState<string[]>([]);
-  const [page, setPage] = useState<number>(1);
+let page = 1;
 
-  useEffect(() => {
-    const lodscrol = new LodScrolJS({
-      container: window,
-      loadMore: async (done) => {
-        try {
-          const newData = await fetchFakeData(page);
-          setData((prevData) => [...prevData, ...newData]);
-          setPage((prevPage) => prevPage + 1);
-          done();
-        } catch (error) {
-          console.error('Error loading data', error);
-          done();
-        }
-      },
-      threshold: 100,
-    });
-
-    return () => lodscrol.destroy();
-  }, [page]);
-
-  const fetchFakeData = async (page: number): Promise<string[]> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const newData = Array.from({ length: 10 }, (_, i) => `Item ${i + 1 + (page - 1) * 10}`);
-        resolve(newData);
-      }, 1000);
-    });
-  };
-
-  return (
-    <div>
-      {data.map((item, index) => (
-        <div key={index}>{item}</div>
-      ))}
-    </div>
-  );
-};
-
-export default MyComponent;
-
-```
-
-## Angular
-
-```ts
-
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import LodScrolJS from 'lodscroljs';
-
-@Component({
-  selector: 'app-my-component',
-  template: `
-    <div *ngFor="let item of data">{{ item }}</div>
-  `,
-})
-export class MyComponent implements OnInit, OnDestroy {
-  private lodscrol: any;
-  public data: string[] = [];
-  private page: number = 1;
-
-  ngOnInit() {
-    this.lodscrol = new LodScrolJS({
-      container: window,
-      loadMore: async (done) => {
-        try {
-          const newData = await this.fetchFakeData(this.page);
-          this.data = [...this.data, ...newData];
-          this.page += 1;
-          done();
-        } catch (error) {
-          console.error('Error loading data', error);
-          done();
-        }
-      },
-      threshold: 100,
-    });
-  }
-
-  ngOnDestroy() {
-    this.lodscrol.destroy();
-  }
-
-  private fetchFakeData(page: number): Promise<string[]> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const newData = Array.from({ length: 10 }, (_, i) => `Item ${i + 1 + (page - 1) * 10}`);
-        resolve(newData);
-      }, 1000);
-    });
-  }
-}
-
-```
-
-## Vue
-
-```html
-<template>
-  <div>
-    <div v-for="(item, index) in data" :key="index">{{ item }}</div>
-  </div>
-</template>
-
-<script lang="ts">
-import { defineComponent, onMounted, onBeforeUnmount, ref } from 'vue';
-import LodScrolJS from 'lodscroljs';
-
-export default defineComponent({
-  name: 'MyComponent',
-  setup() {
-    const data = ref<string[]>([]);
-    let page = ref<number>(1);
-    let lodscrol: LodScrolJS;
-
-    onMounted(() => {
-      lodscrol = new LodScrolJS({
-        container: window,
-        loadMore: async (done) => {
-          try {
-            const newData = await fetchFakeData(page.value);
-            data.value = [...data.value, ...newData];
-            page.value += 1;
-            done();
-          } catch (error) {
-            console.error('Error loading data', error);
-            done();
-          }
-        },
-        threshold: 100,
-      });
-    });
-
-    onBeforeUnmount(() => {
-      lodscrol.destroy();
-    });
-
-    const fetchFakeData = async (page: number): Promise<string[]> => {
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          const newData = Array.from({ length: 10 }, (_, i) => `Item ${i + 1 + (page - 1) * 10}`);
-          resolve(newData);
-        }, 1000);
-      });
-    };
-
-    return {
-      data,
-    };
+const scroller = new LodScrolJS({
+  threshold: 200,
+  loadMore: async (done) => {
+    const response = await fetch(`/api/items?page=${page++}`);
+    render(await response.json());
+    done();
   },
 });
-</script>
- 
 
-
+// Later, when the list is removed:
+scroller.destroy();
 ```
 
-## Vanilla JavaScript
+## Options
 
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LodScrolJS Demo</title>
-</head>
-<body>
-  <div id="content"></div>
-  <script type="module">
-    import LodScrolJS from 'lodscroljs';
+| Option | Default | Description |
+|--------|---------|-------------|
+| `loadMore(done)` | required | Async function that loads the next items. Call `done()` when it has finished. |
+| `container` | `window` | Element that scrolls |
+| `threshold` | `100` | Distance from the bottom, in pixels, that triggers a load |
 
-    document.addEventListener('DOMContentLoaded', () => {
-      let page = 1;
+## Development
 
-      const lodscrol = new LodScrolJS({
-        container: window,
-        loadMore: async (done) => {
-          try {
-            const newData = await fetchFakeData(page);
-            const content = document.getElementById('content');
-            newData.forEach(item => {
-              const div = document.createElement('div');
-              div.textContent = item;
-              content.appendChild(div);
-            });
-            page += 1;
-            done();
-          } catch (error) {
-            console.error('Error loading data', error);
-            done();
-          }
-        },
-        threshold: 100,
-      });
-
-      async function fetchFakeData(page) {
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            const newData = Array.from({ length: 10 }, (_, i) => `Item ${i + 1 + (page - 1) * 10}`);
-            resolve(newData);
-          }, 1000);
-        });
-      }
-    });
-  </script>
-</body>
-</html>
-
-
+```bash
+npm install
+npm test        # builds, then runs the tests
 ```
+
 ## License
-MIT License
 
-## © 2024 Ismail MOUYAHADA
-This professional version of lodscroljs is designed to load any type of content from APIs efficiently and securely. The documentation provides clear usage instructions for various frameworks, ensuring ease of integration, and includes the license with the creator's name, Ismail MOUYAHADA.
+Released under the [MIT License](LICENSE).
+
+## Author
+
+**Ismail Mouyahada**, Software Engineer and DevSecOps
+[GitHub](https://github.com/ghostland-dev) · [LinkedIn](https://www.linkedin.com/in/ismail-mouyahada/) · [Website](https://www.ismail-mouyahada.com)

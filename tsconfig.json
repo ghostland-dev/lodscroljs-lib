@@ -4,7 +4,12 @@
     "module": "commonjs",
     "declaration": true,
     "outDir": "./dist",
-    "strict": true
+    "strict": true,
+    "lib": [
+      "ES2017",
+      "DOM"
+    ],
+    "types": []
   },
   "include": [
     "src"

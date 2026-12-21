@@ -1,16 +1,17 @@
 {
   "name": "lodscroljs",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "LodScrolJS is a lightweight, fast, and secure JavaScript library for loading any type of content from APIs on scroll to avoid loading too much data at once.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && tsc --module es2015 --target es2017 --declaration false --outDir dist/esm && mv dist/esm/index.js dist/esm/index.mjs",
+    "test": "npm run build && node --test",
     "prepare": "npm run build"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Ismail-Mouyahada/lodscroljs-library"
+    "url": "git+https://github.com/ghostland-dev/lodscroljs-lib.git"
   },
   "keywords": [
     "scroll",
@@ -21,11 +22,21 @@
   "author": "Ismail Mouyahada",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/Ismail-Mouyahada/lodscroljs/issues"
+    "url": "https://github.com/ghostland-dev/lodscroljs-lib/issues"
   },
-  "homepage": "https://github.com/Ismail-Mouyahada/lodscroljs#readme",
+  "homepage": "https://ghostland-dev.github.io/lodscroljs-lib/",
   "devDependencies": {
-    "@types/node": "^20.14.2",
     "typescript": "^5.4.5"
-  }
+  },
+  "module": "dist/esm/index.mjs",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
 }
